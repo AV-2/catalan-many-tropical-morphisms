@@ -1,0 +1,23 @@
+name = "DV19"
+version = "0.1.0"
+defaultTargets = ["DV19"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+# Mathlib at the commit that Tau Ceti's manifest pins. Fetch its build cache with `lake exe cache get`.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "7ff6709183647c204f5c0fd6302a14f6eaf0c0ac"
+
+[[lean_lib]]
+name = "DV19"

@@ -37,7 +37,7 @@ of all fibres, the toric reading of the multiplicity, and the computations of Se
 
 * Lean's kernel checks all proofs. There is no `sorry`, and the only axioms are `propext`,
   `Classical.choice` and `Quot.sound`.
-* **The author is reviewing the statements**; [`PAPER.md`](PAPER.md) shows which ones have been
+* **The author will review the statements**; [`PAPER.md`](PAPER.md) shows which ones have been
   reviewed. So far: 0 of 72. The Lean code was written by **Claude** (Anthropic)
   models: Claude Opus 5.5 for nearly all of it, with Claude Opus 5.6 and Claude Sonnet 5.5 and 5.6, working
   from the two papers and the author's instructions. Statements were compared with the papers by AI

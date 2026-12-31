@@ -50,7 +50,9 @@ The proofs work with a walk indexed by `ℕ`; the main statements translate from
 ## Main statements
 
 * `DV19.GluingDatum.IsFD.edgeIndex_eq_one_of_leaf` (part 1).
-* `DV19.GluingDatum.IsFD.edgeIndex_two_values` (part 2).
+* `DV19.GluingDatum.IsRigidMinimal.edgeIndex_two_values` (part 2; for a full-dimensional `M`,
+  `DV19.GluingDatum.IsFD.edgeIndex_two_values` in `PartII/TwoWeightsProof`, by the proof of the
+  paper).
 -/
 
 @[expose] public section
@@ -849,19 +851,6 @@ theorem IsRigidMinimal.edgeIndex_two_values (hM : M.IsRigidMinimal)
     simpa [he' _ i.isLt, he' _ j.isLt] using hm i.val j.val hij j.isLt
   · refine .inr fun i j hij ↦ ?_
     simpa [he' _ i.isLt, he' _ j.isLt] using hm i.val j.val hij j.isLt
-
-/-- Var26, Prop. 2.25, second item (L431–434). Let `M` be full-dimensional and let the edge `h`
-of `H(M)` be the path `B 0 –e 0– B 1 – ⋯ –e (ν-1)– B ν` of edges of `G`. The indices of the
-`e i` take at most two values, `k` and `k + 1`, and vary monotonically along `h` (in one of the
-two directions). (With a leaf edge, all are `1` by the first item.) -/
-theorem IsFD.edgeIndex_two_values (hM : M.IsFD g) (h : E(combinatorialType M.graph)) {ν : ℕ}
-    (B : Fin (ν + 1) → V(M.graph)) (e : Fin ν → E(M.graph)) (he : Function.Injective e)
-    (hlink : ∀ i, M.graph.IsLink (e i).val (B i.castSucc).val (B i.succ).val)
-    (hh : ∀ x, x ∈ h.val ↔ ∃ i, (e i).val = x) :
-    ∃ k : ℕ, (∀ i, M.toDTMorphism.edgeIndex (e i) = k ∨ M.toDTMorphism.edgeIndex (e i) = k + 1) ∧
-      (Monotone (fun i ↦ M.toDTMorphism.edgeIndex (e i)) ∨
-        Antitone (fun i ↦ M.toDTMorphism.edgeIndex (e i))) :=
-  IsRigidMinimal.edgeIndex_two_values hM.isRigidMinimal h B e he hlink hh
 
 end GluingDatum
 

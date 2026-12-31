@@ -215,15 +215,13 @@ theorem mem_facetClasses (X : FacetRep lam y₀) :
   · have hc' : y₀ ∈ L.cone := hc
     exact ((L.mem_cone_iff hdet y₀).mp hc' k).ne' ((L.mem_face_iff hdet k y₀).mp X.face).1
 
-/-- D4. A facet class at a positive `y₀` on at most one wall has a facet representative on each
-of its marked branches: the walls are `≥ 0` on the closed cone, one of them vanishes at `y₀`
-because `y₀` is not in the open cone, and only one, because the walls of one branch are
-distinct hyperplanes (`DV19.MarkedRep.ker_wall_ne`). The limit at the facet edge is
-`DV19.GluingDatum.exists_isLimit_of_mem_face`. -/
-theorem exists_rep (hy₀ : ∀ i, 0 < y₀ i)
-    (hone : ∀ (P Q : MarkedRep H n) j k, P.wall lam j y₀ = 0 → Q.wall lam k y₀ = 0 →
-      LinearMap.ker (P.wall lam j) = LinearMap.ker (Q.wall lam k))
-    {P : MarkedRep H n} (hP : (⟦P⟧ : MarkedClass H n) ∈ facetClasses H n lam y₀) :
+/-- D4, with one facet: a facet class at a positive `y₀` has a facet representative on a marked
+branch `P` of it, if `y₀` is on at most one of the walls of `P`. The walls are `≥ 0` on the
+closed cone and one of them vanishes at `y₀`, because `y₀` is not in the open cone; so `y₀` is on
+one facet, and the limit at its edge is `DV19.GluingDatum.exists_isLimit_of_mem_face`. -/
+theorem exists_rep_of_unique_wall (hy₀ : ∀ i, 0 < y₀ i) {P : MarkedRep H n}
+    (hP : (⟦P⟧ : MarkedClass H n) ∈ facetClasses H n lam y₀)
+    (huniq : ∀ j k, P.wall lam j y₀ = 0 → P.wall lam k y₀ = 0 → j = k) :
     ∃ X : FacetRep lam y₀, X.rep = P := by
   set L := P.labelling lam
   have hdet := L.det_matrix_ne_zero P.isFD
@@ -238,10 +236,23 @@ theorem exists_rep (hy₀ : ∀ i, 0 < y₀ i)
   obtain ⟨k, hk⟩ := hnot
   have hk0 : P.wall lam k y₀ = 0 := le_antisymm hk (hge k)
   have hpos : ∀ j, j ≠ k → 0 < P.wall lam j y₀ := fun j hj ↦
-    lt_of_le_of_ne (hge j) fun h ↦ P.ker_wall_ne lam hj (hone P P j k h.symm hk0)
+    lt_of_le_of_ne (hge j) fun h ↦ hj (huniq j k h.symm hk0)
   have hface : y₀ ∈ L.face k := (L.mem_face_iff hdet k y₀).mpr ⟨hk0, hpos⟩
   obtain ⟨M₀, hlim, hg, hH⟩ := GluingDatum.exists_isLimit_of_mem_face L P.isFD hface hy₀
   exact ⟨⟨P, L.tree.symm k, by rwa [Equiv.apply_symm_apply], M₀, hlim, hg, hH⟩, rfl⟩
+
+/-- D4. A facet class at a positive `y₀` on at most one wall has a facet representative on each
+of its marked branches: the walls of one branch are distinct hyperplanes
+(`DV19.MarkedRep.ker_wall_ne`), so `y₀` is on one facet of its cone
+(`DV19.FacetRep.exists_rep_of_unique_wall`). -/
+theorem exists_rep (hy₀ : ∀ i, 0 < y₀ i)
+    (hone : ∀ (P Q : MarkedRep H n) j k, P.wall lam j y₀ = 0 → Q.wall lam k y₀ = 0 →
+      LinearMap.ker (P.wall lam j) = LinearMap.ker (Q.wall lam k))
+    {P : MarkedRep H n} (hP : (⟦P⟧ : MarkedClass H n) ∈ facetClasses H n lam y₀) :
+    ∃ X : FacetRep lam y₀, X.rep = P :=
+  exists_rep_of_unique_wall hy₀ hP fun j k hj hk ↦ by
+    by_contra hjk
+    exact P.ker_wall_ne lam hjk (hone P P j k hj hk)
 
 /-- D7, a member of the star of `X` is a facet representative related to `X`: mark it through
 the wall (`DV19.GluingDatum.exists_iso_of_compatibleAt`), put it on the standard tree types
@@ -364,27 +375,22 @@ theorem exists_finsum_rel_eq_half (X : FacetRep lam y₀) (hy₀ : ∀ i, 0 < y�
 end FacetRep
 
 open scoped Classical in
-/-- **The balance at a wall of the first kind for a family `C`** (Var26, Prop. 4.9): if `C` is a
-union of groups of related facet representatives at `y₀`, the facet classes in `C` carry half of
-their total `|Mult|` on each side of the wall. -/
-theorem facetClasses_balance_on {H : Graph α β} [Finite V(H)] [Finite E(H)]
+/-- **The balance at a wall of the first kind, from the representatives**: if every facet class
+of `C` at the positive point `y₀` has a facet representative, and `C` is a union of groups of
+related representatives, the facet classes in `C` carry half of their total `|Mult|` on each side
+of the wall. Each group is balanced by itself, so `y₀` may lie on several walls. -/
+theorem facetClasses_balance_of_reps {H : Graph α β} [Finite V(H)] [Finite E(H)]
     {lam : E(H) ≃ Fin (6 * n - 3)} {y₀ : Fin (6 * n - 3) → ℝ} (hy₀ : ∀ i, 0 < y₀ i)
-    (hone : ∀ (P Q : MarkedRep H n) j k, P.wall lam j y₀ = 0 → Q.wall lam k y₀ = 0 →
-      LinearMap.ker (P.wall lam j) = LinearMap.ker (Q.wall lam k))
     (hn : 2 ≤ n) (C : Set (MarkedClass H n))
+    (hrep : ∀ c ∈ facetClasses H n lam y₀ ∩ C,
+      ∃ X : FacetRep lam y₀, (⟦X.rep⟧ : MarkedClass H n) = c)
     (hC : ∀ X Z : FacetRep lam y₀, X.Rel Z →
       ((⟦X.rep⟧ : MarkedClass H n) ∈ C ↔ (⟦Z.rep⟧ : MarkedClass H n) ∈ C)) :
     ∃ ε > 0, ∀ y ∈ ball y₀ ε, IsGeneral H n lam y →
       ∑ᶠ P ∈ facetClasses H n lam y₀ ∩ C, (if y ∈ P.cone lam then P.absMult lam else 0) =
         (∑ᶠ P ∈ facetClasses H n lam y₀ ∩ C, P.absMult lam) / 2 := by
   set F := facetClasses H n lam y₀ ∩ C with hF
-  -- a facet representative for each facet class
-  have hX : ∀ c ∈ F, ∃ X : FacetRep lam y₀, (⟦X.rep⟧ : MarkedClass H n) = c := by
-    rintro c ⟨hc, -⟩
-    induction c using Quotient.inductionOn with
-    | h P =>
-      obtain ⟨X, hXP⟩ := FacetRep.exists_rep hy₀ hone hc
-      exact ⟨X, by rw [hXP]⟩
+  have hX : ∀ c ∈ F, ∃ X : FacetRep lam y₀, (⟦X.rep⟧ : MarkedClass H n) = c := hrep
   choose X hXc using hX
   -- the group of a facet class, and its radius
   set G : ∀ c ∈ F, Set (MarkedClass H n) := fun c hc ↦
@@ -455,6 +461,27 @@ theorem facetClasses_balance_on {H : Graph α β} [Finite V(H)] [Finite E(H)]
   refine Finset.sum_congr rfl fun b hb ↦ ?_
   obtain ⟨c, hcs, rfl⟩ := Finset.mem_image.mp hb
   exact hgrp c hcs
+
+open scoped Classical in
+/-- **The balance at a wall of the first kind for a family `C`** (Var26, Prop. 4.9): if `C` is a
+union of groups of related facet representatives at `y₀`, the facet classes in `C` carry half of
+their total `|Mult|` on each side of the wall. -/
+theorem facetClasses_balance_on {H : Graph α β} [Finite V(H)] [Finite E(H)]
+    {lam : E(H) ≃ Fin (6 * n - 3)} {y₀ : Fin (6 * n - 3) → ℝ} (hy₀ : ∀ i, 0 < y₀ i)
+    (hone : ∀ (P Q : MarkedRep H n) j k, P.wall lam j y₀ = 0 → Q.wall lam k y₀ = 0 →
+      LinearMap.ker (P.wall lam j) = LinearMap.ker (Q.wall lam k))
+    (hn : 2 ≤ n) (C : Set (MarkedClass H n))
+    (hC : ∀ X Z : FacetRep lam y₀, X.Rel Z →
+      ((⟦X.rep⟧ : MarkedClass H n) ∈ C ↔ (⟦Z.rep⟧ : MarkedClass H n) ∈ C)) :
+    ∃ ε > 0, ∀ y ∈ ball y₀ ε, IsGeneral H n lam y →
+      ∑ᶠ P ∈ facetClasses H n lam y₀ ∩ C, (if y ∈ P.cone lam then P.absMult lam else 0) =
+        (∑ᶠ P ∈ facetClasses H n lam y₀ ∩ C, P.absMult lam) / 2 := by
+  refine facetClasses_balance_of_reps hy₀ hn C (fun c ↦ ?_) hC
+  rintro ⟨hc, -⟩
+  induction c using Quotient.inductionOn with
+  | h P =>
+    obtain ⟨X, hXP⟩ := FacetRep.exists_rep hy₀ hone hc
+    exact ⟨X, by rw [hXP]⟩
 
 /-- **The walk inside one graph** (Var26, §4) for a family `C` of classes that is a union of stars
 at every positive point: its count is the same at all general points. -/

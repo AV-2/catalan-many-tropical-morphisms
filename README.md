@@ -28,17 +28,25 @@ the Catalan number `C_n`. For lengths that are also very general, these are all 
 | `exists_isFD_mem_closedCone` | at every length vector with the genus kept, there is at least one (surjectivity) |
 | `Realization.treeGonality_le_genus` | every metric graph of genus `g` has tree gonality at most `⌈g/2⌉ + 1` |
 
+| Lean name | Also proved |
+| :-- | :-- |
+| `spaceFibre_nonempty`, `finite_spaceFibre` | over every connected metric graph of genus `2n` the fibre is not empty, and it is finite |
+| `FDRep.reflTransGen_adj` | the full-dimensional cones are connected through codimension 1 |
+| `GluingDatum.IsFD.abs_signedMult_eq_relIndex` | the multiplicity is a lattice index |
+| `sum_fibreAbsMult_eq_of_path_of_wall`, `sum_fibreAbsMult_eq_of_path_of_contract` | wall crossing along a path |
+| `sum_chamber_eq_catalan` | the volume identity of Section 6 |
+
 [`PAPER.md`](PAPER.md) goes through the paper statement by statement: what is formalized, under which
 name, whether the argument is the one of the paper, and what is not formalized. Among the latter are
-the space of morphisms as a topological space, its connectedness through codimension 1, the finiteness
-of all fibres, the toric reading of the multiplicity, and the computations of Section 6.
+the space of morphisms and the moduli space of metric graphs as topological spaces, the statements
+about paths in them beyond the cones of trivalent graphs, and the programs of Section 6.
 
 ## Status
 
 * Lean's kernel checks all proofs. There is no `sorry`, and the only axioms are `propext`,
   `Classical.choice` and `Quot.sound`.
 * **The author will review the statements**; [`PAPER.md`](PAPER.md) shows which ones have been
-  reviewed. So far: 0 of 72. The Lean code was written by **Claude** (Anthropic)
+  reviewed. So far: 0 of 90. The Lean code was written by **Claude** (Anthropic)
   models: Claude Opus 5.5 for nearly all of it, with Claude Opus 5.6 and Claude Sonnet 5.5 and 5.6, working
   from the two papers and the author's instructions. Statements were compared with the papers by AI
   agents. Lean checks the proofs; it does not check that a statement says what is meant.
@@ -56,7 +64,7 @@ lake build
 
 The toolchain is in `lean-toolchain` (Lean v4.37.0-rc1), the exact versions of Mathlib and of
 [Tau Ceti](https://github.com/TauCetiProject/TauCeti) in `lake-manifest.json`. The library has
-254 files and about 126,000 lines. To see the axioms:
+276 files and 135,921 lines. To see the axioms:
 
 ```lean
 import DV19

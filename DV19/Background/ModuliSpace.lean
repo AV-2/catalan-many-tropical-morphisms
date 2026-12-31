@@ -22,8 +22,9 @@ for which `(G, ℓ)` has genus `g`, where `(G, ℓ)` means the metric graph `(G'
 contracting the edges of length 0. Def. 7: `M_g^trop = (⊔_{H ∈ 𝔾_g} C̄_H) / ≅`, identifying
 isometric points, with the quotient topology.
 
-We do not build `M_g^trop` as a topological space. What the paper uses of it is here: the closed
-cones `C̄_H` (`DV19.closedCone`), the realization of each of their points
+Metric graphs are represented by realizations, and this file does not give `M_g^trop` a topology;
+`DV19/PartII/Spaces.lean` does (his change). What the paper uses of it is here: the closed cones
+`C̄_H` (`DV19.closedCone`), the realization of each of their points
 (`DV19.Realization.ofClosedCone`), and that every metric graph of genus `g ≥ 2` is equivalent
 under tropical modification to a point of some `C̄_H` with `H` trivalent
 (`DV19.Realization.exists_trivalent_tropEquiv`). That point is unique up to isometry by Lemma 5.

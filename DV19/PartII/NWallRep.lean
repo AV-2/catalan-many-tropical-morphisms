@@ -105,17 +105,14 @@ theorem mem_facetClasses (X : NFacetRep K lam y₀) :
   · have hc' : y₀ ∈ L.cone := hc
     exact ((L.mem_cone_iff hdet y₀).mp hc' k).ne' ((L.mem_face_iff hdet k y₀).mp X.face).1
 
-/-- A facet class at `y₀` (with `y₀_{i₀} = 0`, positive elsewhere, every vanishing wall the
-hyperplane `{y_{i₀} = 0}`) has a facet representative of the second kind on each of its marked
-branches: one wall vanishes at `y₀` (`y₀` is in the closure, not in the open cone), and only one
-(distinct walls of one branch, `MarkedRep.ker_wall_ne`); the limit at the facet edge is
-`GluingDatum.exists_isLimit_of_mem_face_of_eq_zero`, whose edge `λ_H⁻¹ i₀` is the image of the edge
-`lam⁻¹ i₀` of `K` under the marking, not a loop. -/
-theorem exists_rep {i₀ : Fin (6 * n - 3)} (hy₀ : y₀ i₀ = 0) (hpos : ∀ i, i ≠ i₀ → 0 < y₀ i)
-    (hone : ∀ (P : MarkedRep K n) j, P.wall lam j y₀ = 0 →
-      LinearMap.ker (P.wall lam j) = LinearMap.ker (LinearMap.proj i₀))
+/-- `DV19.NFacetRep.exists_rep` with one facet: a facet class at `y₀`, with `y₀_{i₀} = 0` and the
+other coordinates positive, has a facet representative of the second kind on a branch `P` of it,
+if `y₀` is on at most one of the walls of `P`. -/
+theorem exists_rep_of_unique_wall {i₀ : Fin (6 * n - 3)} (hy₀ : y₀ i₀ = 0)
+    (hpos : ∀ i, i ≠ i₀ → 0 < y₀ i)
     (hloop : ∀ x, ¬ K.IsLink (lam.symm i₀).val x x) {P : MarkedRep K n}
-    (hP : (⟦P⟧ : MarkedClass K n) ∈ facetClasses K n lam y₀) :
+    (hP : (⟦P⟧ : MarkedClass K n) ∈ facetClasses K n lam y₀)
+    (huniq : ∀ j k, P.wall lam j y₀ = 0 → P.wall lam k y₀ = 0 → j = k) :
     ∃ X : NFacetRep K lam y₀, X.rep = P := by
   set L := P.labelling lam
   have hdet := L.det_matrix_ne_zero P.isFD
@@ -130,8 +127,7 @@ theorem exists_rep {i₀ : Fin (6 * n - 3)} (hy₀ : y₀ i₀ = 0) (hpos : ∀ 
   obtain ⟨k, hk⟩ := hnot
   have hk0 : P.wall lam k y₀ = 0 := le_antisymm hk (hge k)
   have hposw : ∀ j, j ≠ k → 0 < P.wall lam j y₀ := fun j hj ↦
-    lt_of_le_of_ne (hge j) fun h ↦
-      P.ker_wall_ne lam hj ((hone P j h.symm).trans (hone P k hk0).symm)
+    lt_of_le_of_ne (hge j) fun h ↦ hj (huniq j k h.symm hk0)
   have hface : y₀ ∈ L.face k := (L.mem_face_iff hdet k y₀).mpr ⟨hk0, hposw⟩
   -- the edge `λ_H⁻¹ i₀` of `H(P)` is the image of `lam⁻¹ i₀`, not a loop
   have hloop' : ∀ x, ¬ (combinatorialType P.datum.graph).IsLink (L.source.symm i₀).val x x := by
@@ -145,6 +141,22 @@ theorem exists_rep {i₀ : Fin (6 * n - 3)} (hy₀ : y₀ i₀ = 0) (hpos : ∀ 
   obtain ⟨M₀, hlim, hg, hH⟩ := GluingDatum.exists_isLimit_of_mem_face_of_eq_zero L P.isFD hface
     hy₀ hpos hloop'
   exact ⟨⟨P, L.tree.symm k, by rwa [Equiv.apply_symm_apply], M₀, hlim, hg, hH⟩, rfl⟩
+
+/-- A facet class at `y₀` (with `y₀_{i₀} = 0`, positive elsewhere, every vanishing wall the
+hyperplane `{y_{i₀} = 0}`) has a facet representative of the second kind on each of its marked
+branches: one wall vanishes at `y₀` (`y₀` is in the closure, not in the open cone), and only one
+(distinct walls of one branch, `MarkedRep.ker_wall_ne`); the limit at the facet edge is
+`GluingDatum.exists_isLimit_of_mem_face_of_eq_zero`, whose edge `λ_H⁻¹ i₀` is the image of the edge
+`lam⁻¹ i₀` of `K` under the marking, not a loop. -/
+theorem exists_rep {i₀ : Fin (6 * n - 3)} (hy₀ : y₀ i₀ = 0) (hpos : ∀ i, i ≠ i₀ → 0 < y₀ i)
+    (hone : ∀ (P : MarkedRep K n) j, P.wall lam j y₀ = 0 →
+      LinearMap.ker (P.wall lam j) = LinearMap.ker (LinearMap.proj i₀))
+    (hloop : ∀ x, ¬ K.IsLink (lam.symm i₀).val x x) {P : MarkedRep K n}
+    (hP : (⟦P⟧ : MarkedClass K n) ∈ facetClasses K n lam y₀) :
+    ∃ X : NFacetRep K lam y₀, X.rep = P :=
+  exists_rep_of_unique_wall hy₀ hpos hloop hP fun j k hj hk ↦ by
+    by_contra hjk
+    exact P.ker_wall_ne lam hjk ((hone P j hj).trans (hone P k hk).symm)
 
 end NFacetRep
 

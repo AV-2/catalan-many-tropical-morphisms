@@ -117,6 +117,94 @@ theorem exists_count_pair (X : NFacetRep K lam y₀) (hn : 2 ≤ n) {i₀ : Fin 
 
 end NFacetRep
 
+/-- **The facet sums agree across a wall of the second kind, from the representatives**:
+`DV19.finsum_facetClasses_eq_on` when every facet class that occurs has a facet representative of
+the second kind. Each group of related representatives is compared by itself, so `y₀` may lie on
+several walls. -/
+theorem finsum_facetClasses_eq_of_reps {H H' : Graph α β} [Finite V(H)] [Finite E(H)] [Finite V(H')]
+    [Finite E(H')] (hn : 2 ≤ n) (hHc : H.Connected) (hV : 3 < V(H).encard)
+    (h3 : ∀ x ∈ V(H), H.degree x = 3) (hH'c : H'.Connected) (hV' : 3 < V(H').encard)
+    (h3' : ∀ x ∈ V(H'), H'.degree x = 3) (lam : E(H) ≃ Fin (6 * n - 3))
+    (lam' : E(H') ≃ Fin (6 * n - 3)) {i₀ : Fin (6 * n - 3)} {u v u' v' : α}
+    (hk : H.IsLink (lam.symm i₀).val u v) (huv : u ≠ v)
+    (hk' : H'.IsLink (lam'.symm i₀).val u' v') (huv' : u' ≠ v')
+    (χ : (H'.contract {(lam'.symm i₀).val}).Iso (H.contract {(lam.symm i₀).val}))
+    (hχ : ∀ e, (χ.edgeEquiv e).val = e.val)
+    (hlab : ∀ e (h1 : e ∈ E(H)) (h2 : e ∈ E(H')), lam ⟨e, h1⟩ = lam' ⟨e, h2⟩)
+    {y₀ : Fin (6 * n - 3) → ℝ} (hy₀ : y₀ i₀ = 0) (hpos : ∀ i, i ≠ i₀ → 0 < y₀ i)
+    (C : Set (MarkedClass H n)) (C' : Set (MarkedClass H' n))
+    (hCC : ∀ (X : NFacetRep H lam y₀) (Y : NFacetRep H' lam' y₀), X.Rel Y →
+      ((⟦X.rep⟧ : MarkedClass H n) ∈ C ↔ (⟦Y.rep⟧ : MarkedClass H' n) ∈ C'))
+    (hrep : ∀ a ∈ facetClasses H n lam y₀ ∩ C,
+      ∃ X : NFacetRep H lam y₀, (⟦X.rep⟧ : MarkedClass H n) = a)
+    (hrep' : ∀ b ∈ facetClasses H' n lam' y₀ ∩ C',
+      ∃ Y : NFacetRep H' lam' y₀, (⟦Y.rep⟧ : MarkedClass H' n) = b) :
+    ∑ᶠ c ∈ facetClasses H n lam y₀ ∩ C, c.absMult lam =
+      ∑ᶠ c ∈ facetClasses H' n lam' y₀ ∩ C', c.absMult lam' := by
+  classical
+  have hχ' : ∀ e, (χ.symm.edgeEquiv e).val = e.val := fun e ↦ by
+    have := hχ (χ.symm.edgeEquiv e)
+    rw [Graph.Iso.symm_edgeEquiv, Equiv.apply_symm_apply] at this
+    rw [Graph.Iso.symm_edgeEquiv]
+    exact this.symm
+  have hlab' : ∀ e (h1 : e ∈ E(H')) (h2 : e ∈ E(H)), lam' ⟨e, h1⟩ = lam ⟨e, h2⟩ :=
+    fun e h1 h2 ↦ (hlab e h2 h1).symm
+  set R : MarkedClass H n → MarkedClass H' n → Prop := fun a b ↦
+    ∃ (X : NFacetRep H lam y₀) (Y : NFacetRep H' lam' y₀), ⟦X.rep⟧ = a ∧ ⟦Y.rep⟧ = b ∧ X.Rel Y
+    with hR
+  -- the classes related to a representative
+  have hS1 : ∀ X : NFacetRep H lam y₀, (⟦X.rep⟧ : MarkedClass H n) ∈ C →
+      {b | b ∈ facetClasses H' n lam' y₀ ∩ C' ∧ R ⟦X.rep⟧ b} =
+        {c : MarkedClass H' n | ∃ Y : NFacetRep H' lam' y₀, ⟦Y.rep⟧ = c ∧ X.Rel Y} := by
+    intro X hXC
+    ext b
+    constructor
+    · rintro ⟨-, X', Y, hX', rfl, hX'Y⟩
+      exact ⟨Y, rfl, (NFacetRep.rel_of_equiv (Quotient.exact hX'.symm)).trans hX'Y⟩
+    · rintro ⟨Y, rfl, hXY⟩
+      exact ⟨⟨Y.mem_facetClasses, (hCC X Y hXY).mp hXC⟩, X, Y, rfl, rfl, hXY⟩
+  have hS2 : ∀ Y : NFacetRep H' lam' y₀, (⟦Y.rep⟧ : MarkedClass H' n) ∈ C' →
+      {a | a ∈ facetClasses H n lam y₀ ∩ C ∧ R a ⟦Y.rep⟧} =
+        {c : MarkedClass H n | ∃ X : NFacetRep H lam y₀, ⟦X.rep⟧ = c ∧ Y.Rel X} := by
+    intro Y hYC
+    ext a
+    constructor
+    · rintro ⟨-, X, Y', rfl, hY', hXY'⟩
+      exact ⟨X, rfl, (NFacetRep.rel_of_equiv (Quotient.exact hY'.symm)).trans hXY'.symm⟩
+    · rintro ⟨X, rfl, hYX⟩
+      exact ⟨⟨X.mem_facetClasses, (hCC X Y hYX.symm).mpr hYC⟩, X, Y, rfl, rfl, hYX.symm⟩
+  have hcX := fun X : NFacetRep H lam y₀ ↦ X.exists_count_pair hn hy₀ hpos hHc hV h3 hH'c hV'
+    h3' lam' hk huv hk' huv' χ hχ hlab
+  have hcY := fun Y : NFacetRep H' lam' y₀ ↦ Y.exists_count_pair hn hy₀ hpos hH'c hV' h3' hHc hV
+    h3 lam hk' huv' hk huv χ.symm hχ' hlab'
+  refine finsum_mem_eq_of_rel (Set.toFinite _) (Set.toFinite _) R (fun c ↦ c.absMult lam)
+    (fun c ↦ c.absMult lam')
+    (fun a ↦ {b | b ∈ facetClasses H' n lam' y₀ ∩ C' ∧ R a b}.ncard)
+    (fun b ↦ {a | a ∈ facetClasses H n lam y₀ ∩ C ∧ R a b}.ncard) ?_ ?_ ?_
+  · rintro a ⟨ha, haC⟩
+    obtain ⟨X, rfl⟩ := hrep a ⟨ha, haC⟩
+    obtain ⟨n', μ, hn', -, h2, -⟩ := hcX X
+    refine ⟨rfl, ?_⟩
+    rw [hS1 X haC, h2]
+    exact hn'
+  · rintro b ⟨hb, hbC⟩
+    obtain ⟨Y, rfl⟩ := hrep' b ⟨hb, hbC⟩
+    obtain ⟨n', μ, hn', -, h2, -⟩ := hcY Y
+    refine ⟨rfl, ?_⟩
+    rw [hS2 Y hbC, h2]
+    exact hn'
+  · rintro a ⟨-, haC⟩ b ⟨-, hbC⟩ ⟨X, Y, rfl, rfl, hXY⟩
+    obtain ⟨n', μ, -, ⟨h1, h1μ⟩, h2, h2μ⟩ := hcX X
+    refine ⟨(h1μ _ ⟨X, rfl, NFacetRep.Rel.refl X⟩).trans (h2μ _ ⟨Y, rfl, hXY⟩).symm, ?_⟩
+    have hYX : {c : MarkedClass H n | ∃ X' : NFacetRep H lam y₀, ⟦X'.rep⟧ = c ∧ Y.Rel X'} =
+        {c : MarkedClass H n | ∃ X' : NFacetRep H lam y₀, ⟦X'.rep⟧ = c ∧ X.Rel X'} := by
+      ext c
+      exact exists_congr fun X' ↦ and_congr_right fun _ ↦
+        ⟨fun h ↦ hXY.trans h, fun h ↦ hXY.symm.trans h⟩
+    change {b | b ∈ facetClasses H' n lam' y₀ ∩ C' ∧ R ⟦X.rep⟧ b}.ncard =
+      {a | a ∈ facetClasses H n lam y₀ ∩ C ∧ R a ⟦Y.rep⟧}.ncard
+    rw [hS1 X haC, hS2 Y hbC, hYX, h1, h2]
+
 /-- **The facet sums of two corresponding families agree across a wall of the second kind**
 (Var26, Theorem 1): `DV19.finsum_facetClasses_eq` for `C` over `H` and `C'` over `H'`, when
 related facet representatives are in `C` and in `C'` together. -/
@@ -149,81 +237,18 @@ theorem finsum_facetClasses_eq_on {H H' : Graph α β} [Finite V(H)] [Finite E(H
     rcases hx.eq_and_eq_or_eq_and_eq hk' with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact huv' (h1.symm.trans h2)
     · exact huv' (h1.symm.trans h2).symm
-  have hχ' : ∀ e, (χ.symm.edgeEquiv e).val = e.val := fun e ↦ by
-    have := hχ (χ.symm.edgeEquiv e)
-    rw [Graph.Iso.symm_edgeEquiv, Equiv.apply_symm_apply] at this
-    rw [Graph.Iso.symm_edgeEquiv]
-    exact this.symm
-  have hlab' : ∀ e (h1 : e ∈ E(H')) (h2 : e ∈ E(H)), lam' ⟨e, h1⟩ = lam ⟨e, h2⟩ :=
-    fun e h1 h2 ↦ (hlab e h2 h1).symm
-  set R : MarkedClass H n → MarkedClass H' n → Prop := fun a b ↦
-    ∃ (X : NFacetRep H lam y₀) (Y : NFacetRep H' lam' y₀), ⟦X.rep⟧ = a ∧ ⟦Y.rep⟧ = b ∧ X.Rel Y
-    with hR
-  -- the classes related to a representative
-  have hS1 : ∀ X : NFacetRep H lam y₀, (⟦X.rep⟧ : MarkedClass H n) ∈ C →
-      {b | b ∈ facetClasses H' n lam' y₀ ∩ C' ∧ R ⟦X.rep⟧ b} =
-        {c : MarkedClass H' n | ∃ Y : NFacetRep H' lam' y₀, ⟦Y.rep⟧ = c ∧ X.Rel Y} := by
-    intro X hXC
-    ext b
-    constructor
-    · rintro ⟨-, X', Y, hX', rfl, hX'Y⟩
-      exact ⟨Y, rfl, (NFacetRep.rel_of_equiv (Quotient.exact hX'.symm)).trans hX'Y⟩
-    · rintro ⟨Y, rfl, hXY⟩
-      exact ⟨⟨Y.mem_facetClasses, (hCC X Y hXY).mp hXC⟩, X, Y, rfl, rfl, hXY⟩
-  have hS2 : ∀ Y : NFacetRep H' lam' y₀, (⟦Y.rep⟧ : MarkedClass H' n) ∈ C' →
-      {a | a ∈ facetClasses H n lam y₀ ∩ C ∧ R a ⟦Y.rep⟧} =
-        {c : MarkedClass H n | ∃ X : NFacetRep H lam y₀, ⟦X.rep⟧ = c ∧ Y.Rel X} := by
-    intro Y hYC
-    ext a
-    constructor
-    · rintro ⟨-, X, Y', rfl, hY', hXY'⟩
-      exact ⟨X, rfl, (NFacetRep.rel_of_equiv (Quotient.exact hY'.symm)).trans hXY'.symm⟩
-    · rintro ⟨X, rfl, hYX⟩
-      exact ⟨⟨X.mem_facetClasses, (hCC X Y hYX.symm).mpr hYC⟩, X, Y, rfl, rfl, hYX.symm⟩
-  -- every facet class has a representative
-  have hrep : ∀ a ∈ facetClasses H n lam y₀, ∃ X : NFacetRep H lam y₀, ⟦X.rep⟧ = a := by
-    intro a ha
+  refine finsum_facetClasses_eq_of_reps hn hHc hV h3 hH'c hV' h3' lam lam' hk huv hk' huv' χ hχ
+    hlab hy₀ hpos C C' hCC (fun a ha ↦ ?_) (fun b hb ↦ ?_)
+  · obtain ⟨ha, -⟩ := ha
     induction a using Quotient.inductionOn with
     | h P =>
       obtain ⟨X, hX⟩ := NFacetRep.exists_rep hy₀ hpos hone hloop ha
       exact ⟨X, by rw [hX]⟩
-  have hrep' : ∀ b ∈ facetClasses H' n lam' y₀, ∃ Y : NFacetRep H' lam' y₀, ⟦Y.rep⟧ = b := by
-    intro b hb
+  · obtain ⟨hb, -⟩ := hb
     induction b using Quotient.inductionOn with
     | h P =>
       obtain ⟨Y, hY⟩ := NFacetRep.exists_rep hy₀ hpos hone' hloop' hb
       exact ⟨Y, by rw [hY]⟩
-  have hcX := fun X : NFacetRep H lam y₀ ↦ X.exists_count_pair hn hy₀ hpos hHc hV h3 hH'c hV'
-    h3' lam' hk huv hk' huv' χ hχ hlab
-  have hcY := fun Y : NFacetRep H' lam' y₀ ↦ Y.exists_count_pair hn hy₀ hpos hH'c hV' h3' hHc hV
-    h3 lam hk' huv' hk huv χ.symm hχ' hlab'
-  refine finsum_mem_eq_of_rel (Set.toFinite _) (Set.toFinite _) R (fun c ↦ c.absMult lam)
-    (fun c ↦ c.absMult lam')
-    (fun a ↦ {b | b ∈ facetClasses H' n lam' y₀ ∩ C' ∧ R a b}.ncard)
-    (fun b ↦ {a | a ∈ facetClasses H n lam y₀ ∩ C ∧ R a b}.ncard) ?_ ?_ ?_
-  · rintro a ⟨ha, haC⟩
-    obtain ⟨X, rfl⟩ := hrep a ha
-    obtain ⟨n', μ, hn', -, h2, -⟩ := hcX X
-    refine ⟨rfl, ?_⟩
-    rw [hS1 X haC, h2]
-    exact hn'
-  · rintro b ⟨hb, hbC⟩
-    obtain ⟨Y, rfl⟩ := hrep' b hb
-    obtain ⟨n', μ, hn', -, h2, -⟩ := hcY Y
-    refine ⟨rfl, ?_⟩
-    rw [hS2 Y hbC, h2]
-    exact hn'
-  · rintro a ⟨-, haC⟩ b ⟨-, hbC⟩ ⟨X, Y, rfl, rfl, hXY⟩
-    obtain ⟨n', μ, -, ⟨h1, h1μ⟩, h2, h2μ⟩ := hcX X
-    refine ⟨(h1μ _ ⟨X, rfl, NFacetRep.Rel.refl X⟩).trans (h2μ _ ⟨Y, rfl, hXY⟩).symm, ?_⟩
-    have hYX : {c : MarkedClass H n | ∃ X' : NFacetRep H lam y₀, ⟦X'.rep⟧ = c ∧ Y.Rel X'} =
-        {c : MarkedClass H n | ∃ X' : NFacetRep H lam y₀, ⟦X'.rep⟧ = c ∧ X.Rel X'} := by
-      ext c
-      exact exists_congr fun X' ↦ and_congr_right fun _ ↦
-        ⟨fun h ↦ hXY.trans h, fun h ↦ hXY.symm.trans h⟩
-    change {b | b ∈ facetClasses H' n lam' y₀ ∩ C' ∧ R ⟦X.rep⟧ b}.ncard =
-      {a | a ∈ facetClasses H n lam y₀ ∩ C ∧ R a ⟦Y.rep⟧}.ncard
-    rw [hS1 X haC, hS2 Y hbC, hYX, h1, h2]
 
 /-- **(N): the facet sums agree across a wall of the second kind** (Var26, Theorem 1, marked
 form). Let `H`, `H'` be connected trivalent graphs (with at least four vertices) with the same

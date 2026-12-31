@@ -762,12 +762,10 @@ theorem R2.r0_terms_eq (h : M₀.IsLimit M) (hM : M.IsFD g) (hg : M₀.graph.gen
         have := M₀.toDTMorphism.edgeIndex_add_le_vertexIndex hy.1 hz.1 hyz h3
         omega
 
-/-- DV19, §6.7, Case {w2-r2-nd2} with `e₂`, `e₃` above one edge `a` at `w₀` (the paper takes
-different edges, from no-return, which `M₀` has by Lemma 74; this is the leaf case that Lemma 73
-misses). For a member, the picture at `A₀` is then a path of two edges: its middle vertex is in
-case (r2), over an end of the contracted edge that is a leaf (so it gets no edge at `w₀`), and
-the two leaves carry `f(e₂)`, `f(e₃)` in case (r0-nd2). So `k₂ = k₃ = 1` and the picture is `{(1,
-ℓ₂), (1, ℓ₂)}`. -/
+/-- DV19, §6.7, Case {w2-r2-nd2} with `e₂`, `e₃` above one edge `a` at `w₀`. For a member, the
+picture at `A₀` is then a path of two edges: its middle vertex is in case (r2), over an end of the
+contracted edge that is a leaf (so it gets no edge at `w₀`), and the two leaves carry `f(e₂)`,
+`f(e₃)` in case (r0-nd2). So `k₂ = k₃ = 1` and the picture is `{(1, ℓ₂), (1, ℓ₂)}`. -/
 theorem R2.nd2_same_picture (h : M₀.IsLimit M) (huv : T.IsLink t.val u.val v.val)
     (hM : M.IsFD g) (hg : M₀.graph.genus = M.graph.genus)
     (A₀ : V(M₀.graph)) (hA₀ : M₀.toDTMorphism.vertexMap A₀ = contractVertex {t.val} u)
@@ -977,12 +975,11 @@ variable {α β : Type} {T : Graph α β} {d : ℕ} [T.Loopless] [Fintype E(T)] 
 namespace W2
 
 /-- DV19, §6.7, Case {w2-r2-nd2}: the two non-dangling edges at the vertex `A₀` with `r₀(A₀) = 2`
-lie above different edges at `w₀`. The paper gets this from no-return, which `M₀` has by Lemma
-74; here only `M` full-dimensional is used, which also covers the leaf case that Lemma 73 misses.
-Otherwise `det A_M = σ(P) = 2c(ℓ₂)` at the leaf end of `t` (`R2.nd2_same_picture`, `R2.det_eq`),
-and Lemma 84 above the two edges `a`, `b` at `w₀`, where each vertex with `r₀ = 0` gives the same
-terms to both (`R2.r0_terms_eq`) and `A₀` gives `2c(ℓ₂)` above `a` and nothing above `b`, forces
-`c(ℓ₂) = 0`: against `det A_M ≠ 0`. -/
+lie above different edges at `w₀`. Here only `M` full-dimensional is used. Otherwise `det A_M = σ(P)
+= 2c(ℓ₂)` at the leaf end of `t` (`R2.nd2_same_picture`, `R2.det_eq`), and Lemma 84 above the two
+edges `a`, `b` at `w₀`, where each vertex with `r₀ = 0` gives the same terms to both
+(`R2.r0_terms_eq`) and `A₀` gives `2c(ℓ₂)` above `a` and nothing above `b`, forces `c(ℓ₂) = 0`:
+against `det A_M ≠ 0`. -/
 theorem R2.nd2_edgeMap_ne (h : M₀.IsLimit M) (huv : T.IsLink t.val u.val v.val) (hM : M.IsFD g)
     (hg : M₀.graph.genus = M.graph.genus)
     (hH : Nat.card E(combinatorialType M₀.graph) = m)

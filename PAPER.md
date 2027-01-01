@@ -1,8 +1,8 @@
 # The paper and the Lean code, statement by statement
 
 Paper: A. Vargas, *Catalan-many tropical morphisms to trees; Part II: A space and a count*
-(arXiv:2609.09109). This table follows the revised version of December 2026, which is to
-replace version 1 on arXiv; the statements of Sections 1 to 5 have the same numbers in version 1. "Part I" is J. Draisma and A. Vargas, arXiv:1909.12924.
+(arXiv:2609.09109). This table follows version 2 (31 December 2026); the statements of
+Sections 1 to 5 have the same numbers in version 1. "Part I" is J. Draisma and A. Vargas, arXiv:1909.12924.
 
 The status of a statement is one of
 
